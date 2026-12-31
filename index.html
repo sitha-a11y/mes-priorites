@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Mes priorités</title>
+<meta name="claude:search" content="Un tableau personnel des choses à faire. On voit la journée choisie, un calendrier de trois semaines, puis une liste triée toute seule : urgent, bientôt, plus tard. On coche, on ajoute, on déplace, et une tâche peut revenir chaque semaine. Planner, to-do list, agenda.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#0c0f14,#f3f5f8);--mut:light-dark(#555c67,#a9b1bd);--line:light-dark(#dfe2e7,#2b313b);--soft:light-dark(#f3f4f6,#181d25);--blue:#0a4fe0;--red:light-dark(#d01c16,#ff7b74);--redbg:light-dark(#ffe3e1,#4a1614);--grn:light-dark(#007a44,#5bd79a);--grnbg:light-dark(#d9f5e6,#0d3b27);--amb:light-dark(#7a5200,#ffc74d);--ambbg:light-dark(#ffecc2,#453106);--bluebg:light-dark(#dfe9ff,#15295a);--bluetx:light-dark(#0a3fb4,#a9c4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}h1,h2{font-weight:800;line-height:1.05}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #ffb400;outline-offset:2px}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+.b{border:0;border-radius:8px;min-height:44px;padding:8px 16px;font-weight:600;background:var(--ink);color:var(--bg)}.b.g{background:var(--soft);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:18px}h1{font-size:32px}</style>
+<header class="w"><h1>Mes priorités</h1><button class="b" id="plus">Ajouter</button></header>
+<style>
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);background:var(--soft)}
+#jour{background:var(--blue);color:#fff;padding:26px max(16px,3vw)}#jour h2{font-size:34px;margin-bottom:4px}#jour>p{margin-bottom:16px}
+#jour li{border-top:1px solid #ffffff55}#jour small{color:#fff}#jour .ck{border-color:#fff}
+#cal{padding:20px max(12px,2vw)}.nav{display:flex;align-items:center;gap:8px;margin-bottom:10px}.nav b{flex:1;font-size:18px}.nav .b{background:var(--bg);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.grid span.d{font-size:14px;color:var(--mut);text-align:center}
+.c{border:0;border-radius:8px;background:var(--bg);min-height:92px;padding:6px;text-align:left;display:flex;flex-direction:column;gap:3px;align-items:stretch}
+.c.old{opacity:.5}.c.on{box-shadow:inset 0 0 0 3px var(--blue)}.c>b{font-size:15px}.c.td>b{background:var(--blue);color:#fff;border-radius:6px;padding:0 7px;align-self:start}
+.p{font-size:13px;line-height:1.25;font-weight:600;border-radius:4px;padding:2px 5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.examen{background:var(--redbg);color:var(--red)}.rendu{background:var(--ambbg);color:var(--amb)}.revision{background:var(--bluebg);color:var(--bluetx)}.demarche{background:var(--grnbg);color:var(--grn)}.p.flou{outline:1px dashed;outline-offset:-1px}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.c{min-height:60px;align-items:center;padding:6px 2px}.c .p{width:80%;height:7px;padding:0;font-size:0}.c.td>b{align-self:center}}
+.leg{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.leg .p{font-size:13px;padding:3px 8px}
+</style>
+<section class="top"><div id="jour"><h2 id="jt">Chargement…</h2><p id="js"></p><ul id="jl"></ul></div>
+<div id="cal"><div class="nav"><b id="mois"></b><button class="b" id="av" aria-label="Semaines précédentes">‹</button><button class="b" id="auj">Aujourd’hui</button><button class="b" id="ap" aria-label="Semaines suivantes">›</button></div><div class="grid" id="g"></div>
+<div class="leg"><span class="p examen">Examen</span><span class="p rendu">À rendre</span><span class="p revision">Révision</span><span class="p demarche">Démarche</span><span class="p flou">Pointillés : date pas sûre</span></div></div></section>
+<style>
+.f{display:flex;gap:6px;overflow-x:auto;padding-block:22px 6px}.f button{flex:none;border:0;border-radius:8px;min-height:44px;padding:0 14px;background:var(--soft);font-weight:600}.f button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;padding-block:18px 30px}.cols h2{font-size:26px}.cols>div>p{color:var(--mut);margin:4px 0 10px}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+li.t{display:flex;gap:10px;padding:10px 0;align-items:flex-start}.cols li,#fait li{border-top:1px solid var(--line)}
+.ck{flex:none;width:44px;height:44px;margin:-6px -4px -6px -8px;border:0;background:none;display:grid;place-items:center}.ck::before{content:"";width:22px;height:22px;border:2px solid var(--mut);border-radius:6px}#jour .ck::before{border-color:#fff}.ck[aria-checked=true]::before{content:"✓";display:grid;place-items:center;font-weight:800;line-height:1;background:var(--grnbg);color:var(--grn)}
+.t .o{flex:1;border:0;background:none;text-align:left;padding:0;min-height:32px;overflow-wrap:break-word}.t strong{display:block;font-weight:600}.t small{display:block;font-size:14px;color:var(--mut)}.t small.w1{color:var(--red);font-weight:600}
+#auto{color:var(--mut);padding-bottom:18px;max-width:70ch}details{padding-bottom:50px}summary{font-weight:600;cursor:pointer;min-height:44px}
+#fait strong{text-decoration:line-through;color:var(--mut)}
+#msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;width:max-content;max-width:92vw}#msg[hidden]{display:none}#msg button{border:0;background:none;color:inherit;font-weight:800;text-decoration:underline;min-height:44px}
+</style>
+<main class="w"><div class="f" id="f"></div><div class="cols" id="cols"></div><p id="auto"></p><details><summary id="fs">Fait</summary><ul id="fait"></ul></details></main>
+<style>
+dialog{border:0;border-radius:14px;padding:22px;width:min(520px,94vw);background:var(--bg);color:var(--ink);max-height:92vh;overflow:auto}dialog::backdrop{background:#0009}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}form h2,form .l{grid-column:1/-1}label{display:grid;gap:4px;font-weight:600;font-size:15px}
+input:not([type=checkbox]),select,textarea{font-size:16px;font-weight:400;min-height:44px;width:100%;border:1px solid var(--mut);border-radius:8px;background:var(--bg);padding:8px 10px}textarea{min-height:90px}
+label.x{display:flex;align-items:center;gap:10px;min-height:44px}label.x input{width:22px;height:22px}.act{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+<dialog id="dlg"><form id="fm"><h2 id="dt">Nouvelle tâche</h2>
+<label class="l">Quoi ?<input id="i-titre" required maxlength="140"></label>
+<label>Quel jour ?<input id="i-date" type="date"></label><label>Heure<input id="i-heure" type="time"></label>
+<label>Type<select id="i-genre"><option value="revision">Révision<option value="rendu">À rendre<option value="examen">Examen<option value="demarche">Démarche</select></label>
+<label>Projet<select id="i-projet"><option>Fac<option>FitNow<option>Papiers<option>Stage<option>Lucarnia<option>Perso</select></label>
+<label class="l">Revient<select id="i-repete"><option value="">Une seule fois<option value="semaine">Chaque semaine</select></label>
+<label class="l">Détails<textarea id="i-note"></textarea></label>
+<label class="l x"><input id="i-flou" type="checkbox">La date n’est pas sûre</label>
+<div class="l act"><button class="b" type="submit">Enregistrer</button><button class="b g" type="button" id="non">Annuler</button><button class="b g" type="button" id="sup">Supprimer</button></div></form></dialog>
+<div id="msg" role="status" hidden><span id="mt"></span><button id="mu">Annuler</button></div>
+<script>{
+const $=i=>document.getElementById(i),J=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],M=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),D=s=>{const[a,b,c]=s.split('-');return new Date(+a,b-1,+c)},add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const G=['examen','rendu','revision','demarche'],F=['titre','date','heure','genre','projet','note','repete'];
+let today=iso(new Date()),sel=today,off=0,all=[],proj='Tout',db=null,ed=null,undo=null,tm;
+const ecart=s=>Math.round((D(s)-D(today))/864e5),passe=t=>t.fait||(t.genre==='examen'&&!t.flou&&t.date&&t.date<today);
+const court=s=>{const d=D(s);return J[d.getDay()].slice(0,3)+'. '+d.getDate()+' '+M[d.getMonth()]};
+const quand=t=>{if(!t.date)return'Sans date';const n=ecart(t.date),h=t.heure?' à '+t.heure.replace(':',' h '):'';if(t.flou)return'Date pas sûre, repère : '+court(t.date);return(n<0?'En retard, prévu '+court(t.date):n===0?'Aujourd’hui':n===1?'Demain':court(t.date)+h+', dans '+n+' jours')+(n<2?h:'')};
+const tri=(a,b)=>(a.date||'9').localeCompare(b.date||'9')||(a.heure||'99').localeCompare(b.heure||'99')||(a.ordre||50)-(b.ordre||50);
+const vu=()=>all.filter(t=>proj==='Tout'||t.projet===proj);
+const fail=()=>say('Pas enregistré. Vérifie ta connexion et réessaie.');
+function say(x,u){$('mt').textContent=x;undo=u||null;$('mu').hidden=!u;$('msg').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('msg').hidden=true,7000)}
+async function maj(id,o){if(!db)return fail();try{await db.doc('taches/'+id).update(o);return true}catch(e){fail()}}
+function ligne(t,note){const l=el('li','t'),c=el('button','ck');c.setAttribute('role','checkbox');c.setAttribute('aria-checked',!!t.fait);c.setAttribute('aria-label',t.titre+' : fait');c.onclick=async()=>{if(t.repete==='semaine'&&!t.fait){const av=t.date,base=av&&av>today?av:today;let k=add(D(av||today),7);while(iso(k)<=base)k=add(k,7);if(await maj(t.id,{date:iso(k),faitLe:today}))say('C’est fait. Ça revient '+court(iso(k))+'.',()=>maj(t.id,{date:av||'',faitLe:t.faitLe||''}));return}const v=!t.fait;if(await maj(t.id,{fait:v,faitLe:v?today:''}))say(v?'C’est fait.':'Remis dans la liste.',()=>maj(t.id,{fait:!v}))};
+const o=el('button','o');o.append(el('strong','',t.titre));const n=t.date&&!t.flou?ecart(t.date):9;o.append(el('small',n<0&&!t.fait?'w1':'',(proj==='Tout'?t.projet+' · ':'')+quand(t)+(t.repete==='semaine'?' · chaque semaine':'')));if(note&&t.note)o.append(el('small','',t.note));o.onclick=()=>ouvrir(t);l.append(c,o);return l}
+function draw(){const L=vu(),V=L.filter(t=>!passe(t)).sort(tri);
+const d=D(sel),n=ecart(sel);$('jt').textContent=n===0?'Aujourd’hui':n===1?'Demain':J[d.getDay()][0].toUpperCase()+J[d.getDay()].slice(1)+' '+d.getDate();
+let X=L.filter(t=>t.date===sel&&(!passe(t)||n<0)).sort(tri);if(n===0)X=[...V.filter(t=>t.date&&t.date<today),...X];
+$('js').textContent=(n<2&&n>=0?J[d.getDay()]+' '+d.getDate()+' '+M[d.getMonth()]+'. ':'')+(X.length?X.length+(X.length>1?' choses':' chose')+' à faire':'Rien de prévu');$('jl').replaceChildren(...X.map(t=>ligne(t,1)));
+const s=add(D(today),-((D(today).getDay()+6)%7)+off*21),e=add(s,20);$('mois').textContent=s.getDate()+' '+M[s.getMonth()]+' au '+e.getDate()+' '+M[e.getMonth()];
+const cs=['lun','mar','mer','jeu','ven','sam','dim'].map(x=>el('span','d',x));for(let i=0;i<21;i++){const k=iso(add(s,i)),T=V.filter(t=>t.date===k),c=el('button','c'+(k<today?' old':'')+(k===today?' td':'')+(k===sel?' on':''));c.append(el('b','',D(k).getDate()));c.setAttribute('aria-label',court(k)+', '+T.length+' à faire');T.slice(0,3).forEach(t=>c.append(el('span','p '+(G.includes(t.genre)?t.genre:'demarche')+(t.flou?' flou':''),t.court||t.titre)));if(T.length>3)c.append(el('small','','+ '+(T.length-3)));c.onclick=()=>{sel=k;draw()};cs.push(c)}$('g').replaceChildren(...cs);
+$('f').replaceChildren(...['Tout',...new Set(all.map(t=>t.projet))].map(p=>{const b=el('button','',p);b.setAttribute('aria-pressed',p===proj);b.onclick=()=>{proj=p;draw()};return b}));
+const col=(h,p,f)=>{const x=el('div'),A=V.filter(f),u=el('ul');x.append(el('h2','',h),el('p','',p));u.append(...A.map(t=>ligne(t)));if(!A.length)u.append(el('li','t','Rien ici.'));x.append(u);return x};const k=t=>t.date?ecart(t.date):99;
+$('cols').replaceChildren(col('Urgent','Les cinq prochains jours',t=>k(t)<=5),col('Bientôt','Dans les deux semaines et demie',t=>k(t)>5&&k(t)<=18),col('Plus tard','Rien à faire maintenant',t=>k(t)>18));
+const P=L.filter(passe).sort((a,b)=>tri(b,a));$('fs').textContent='Fait ('+P.length+')';$('fait').replaceChildren(...P.map(t=>ligne(t)))}
+function ouvrir(t,v){ed=t&&t.id||null;const o=v||t||{genre:'revision',projet:proj==='Tout'?'Fac':proj,date:sel<today?today:sel};$('dt').textContent=ed?'Modifier':'Nouvelle tâche';F.forEach(k=>$('i-'+k).value=o[k]||'');$('i-flou').checked=!!o.flou;$('sup').hidden=!ed;if(!$('dlg').open)$('dlg').showModal()}
+const lire=()=>{const o={};F.forEach(k=>o[k]=$('i-'+k).value.trim());o.flou=$('i-flou').checked;return o};
+$('plus').onclick=()=>ouvrir();$('non').onclick=()=>$('dlg').close();$('av').onclick=()=>{off--;draw()};$('ap').onclick=()=>{off++;draw()};$('auj').onclick=()=>{off=0;sel=today;draw()};$('mu').onclick=()=>{undo&&undo();$('msg').hidden=true};
+$('fm').onsubmit=async e=>{e.preventDefault();if(!db)return fail();const o=lire();if(!o.titre)return;try{if(ed){const a=all.find(t=>t.id===ed);if(a&&a.titre!==o.titre)o.court='';await db.doc('taches/'+ed).update(o)}else await db.doc('taches/y'+Date.now()).set({...o,fait:false,par:'yann'});$('dlg').close();say('Enregistré.')}catch(x){fail()}};
+$('sup').onclick=async()=>{const t=all.find(x=>x.id===ed);if(!t||!db)return;const{id,...o}=t;try{await db.doc('taches/'+id).delete();$('dlg').close();say('Supprimé.',()=>db.doc('taches/'+id).set(o).catch(fail))}catch(x){fail()}};
+setInterval(()=>{const n=iso(new Date());if(n!==today){if(sel===today)sel=n;today=n;draw()}},6e4);
+const panne=()=>{$('jt').textContent='Liste indisponible';$('js').textContent='Ouvre cette page dans Claude, connecté à ton compte, puis recharge.'};
+const h=window.claude&&window.claude.hot;h&&h.snapshot&&h.snapshot(()=>({sel,off,proj,dlg:$('dlg').open?{id:ed,v:lire()}:null}));
+const go=async d=>{if(d&&d.sel){sel=d.sel;off=d.off||0;proj=d.proj||'Tout';if(d.dlg)ouvrir(d.dlg.id?{id:d.dlg.id}:null,d.dlg.v)}const w=setTimeout(panne,1e4);db=window.claude&&window.claude.use?await window.claude.use('db'):null;if(!db){clearTimeout(w);return panne()}
+db.collection('taches').limit(500).onSnapshot(s=>{clearTimeout(w);all=s.docs.map(x=>({...x.data(),id:x.id}));draw()},()=>{clearTimeout(w);panne()});
+db.doc('suivi/auto').onSnapshot(s=>{const a=s.exists?s.data():null;$('auto').textContent=a&&/^\d{4}-\d\d-\d\d$/.test(a.date)?'Dernière vérification automatique : '+court(a.date)+'. '+(a.resume||''):'Vérification automatique chaque dimanche. Pas encore passée.'},()=>{})};
+h&&h.ready?h.ready(go):go(h&&h.data);
+}</script></body></html>
